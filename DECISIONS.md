@@ -21,3 +21,43 @@ text means what gets ingested is what was reviewed.
 
 **Rejection rule:** any wrong, missing or added number, name or step fails the
 page. Formatting differences are fine.
+
+## 2. Chunking
+
+**Choice:** split by structure (headings, ticket parts, runbook sections) and put
+the document title in each chunk's text. The doc ID (path relative to `corpus/`)
+goes in metadata.
+
+**Alternatives:**
+- Whole document: nothing loses context, but one vector has to cover several topics.
+- Fixed size with overlap: one rule for every file type, but it can cut a table or
+  a procedure in half.
+
+**Why:** each chunk is about one thing, and the title keeps a small chunk findable.
+
+**Not yet proven:** compare against whole-document chunks using 10 questions I
+write myself (never `evals/test_set.json`), same k, measuring hit rate@k, MRR and
+precision@k.
+
+**Tickets:** one chunk per ticket, with the ID and title in the text and the CSS
+removed. Alternatives: conversation and resolution as two chunks, or one per
+message (questions get split from answers, and sign-offs become noise). Why: the
+whole ticket is small, and details such as the 50 ms delay in HX-1156 appear only
+in the conversation, so they stay with the outcome.
+
+## 3. Tiny intro chunks
+
+**Choice:** merge each product doc's intro (the text under the title) into its
+first section.
+
+**Alternatives:** keep it as its own chunk (can take a top-k place without
+answering anything) or drop it (loses information).
+
+**Why:** no text is lost and no near-empty chunk competes in retrieval. The effect
+on hit rate, MRR and precision@k is expected, not yet measured.
+
+## Open questions
+
+- **Indentation is lost in chunks (parked).** `MarkdownHeaderTextSplitter` strips
+  leading spaces, including in code blocks and nested lists. Revisit if answers
+  quote broken code or flattened lists.
