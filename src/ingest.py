@@ -1,6 +1,11 @@
+import hashlib
+import re
+from pathlib import Path
+
 from bs4 import BeautifulSoup
 from langchain_core.documents import Document
 from langchain_text_splitters import MarkdownHeaderTextSplitter
+from pypdf import PdfReader
 
 
 def chunk_markdown(text: str, doc_id: str) -> list[Document]:
@@ -94,3 +99,48 @@ def load_ticket(html: str, doc_id: str) -> Document:
 
     return Document(page_content="\n\n".join(lines), metadata={"doc_id": doc_id})
 
+
+def mark_headings(text: str) -> str:
+    """Turn a runbook's plain text into Markdown: title as "#", ALL-CAPS lines as "##".
+
+    Lines that are already Markdown headings are left as they are.
+    """
+    lines = [line.strip() for line in text.strip().splitlines()]
+    if not lines[0].startswith("# "):
+        lines[0] = f"# {lines[0]}"
+    for i, line in enumerate(lines[1:], start=1):
+        # "(in order of preference)" may be lowercase inside an ALL-CAPS heading.
+        words = re.sub(r"\(.*?\)", "", line)
+        if not line.startswith("#") and words.isupper() and len(line) < 60:
+            lines[i] = f"## {line}"
+    return "\n".join(lines)
+
+
+def load_runbook(pdf_path: Path, doc_id: str, transcripts: Path) -> list[Document]:
+    """Chunk one runbook by section, using its reviewed transcript if it is a scan.
+
+    Raises:
+        ValueError: If a scanned PDF has no transcript, or changed since review.
+    """
+    text = "\n".join(page.extract_text() for page in PdfReader(pdf_path).pages)
+    if not text.strip():
+        transcript = transcripts / Path(doc_id).with_suffix(".md")
+        if not transcript.exists():
+            raise ValueError(f"{doc_id} has no text: run src.transcribe and review it.")
+        first_line, _, text = transcript.read_text().partition("\n")
+        digest = hashlib.sha256(pdf_path.read_bytes()).hexdigest()
+        if digest not in first_line:
+            raise ValueError(f"{doc_id} changed: delete {transcript}, transcribe and review.")
+    return chunk_markdown(mark_headings(text), doc_id)
+
+
+def load_corpus(corpus: Path, transcripts: Path = Path("transcripts")) -> list[Document]:
+    """Load and chunk every product doc, runbook and ticket under corpus/."""
+    chunks = []
+    for path in sorted(corpus.glob("product-docs/**/*.md")):
+        chunks += chunk_markdown(path.read_text(), path.relative_to(corpus).as_posix())
+    for path in sorted(corpus.glob("runbooks/**/*.pdf")):
+        chunks += load_runbook(path, path.relative_to(corpus).as_posix(), transcripts)
+    for path in sorted(corpus.glob("tickets/*.html")):
+        chunks.append(load_ticket(path.read_text(), path.relative_to(corpus).as_posix()))
+    return chunks

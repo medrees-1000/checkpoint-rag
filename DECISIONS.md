@@ -61,6 +61,13 @@ on hit rate, MRR and precision@k is expected, not yet measured.
 **Choice:** BeautifulSoup. **Alternative:** the built-in `html.parser`, with no new
 dependency. **Why:** less code to maintain and explain.
 
+## 5. What the vision model receives
+
+**Choice:** the page image, pulled out with `pypdf`. **Alternative:** send the PDF
+file and let OpenAI render it, which is less code. **Why:** I control and can see
+exactly what the model receives. Better accuracy is not measured. Limit: it
+assumes one image per page, and the code checks this.
+
 ## Open questions
 
 - **Indentation is lost in chunks (parked).** `MarkdownHeaderTextSplitter` strips

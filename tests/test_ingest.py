@@ -1,6 +1,8 @@
 from pathlib import Path
 
-from src.ingest import chunk_markdown, load_ticket
+import pytest
+
+from src.ingest import chunk_markdown, load_corpus, load_runbook, load_ticket
 
 
 def test_intro_is_merged_into_first_section():
@@ -42,3 +44,23 @@ def test_ticket_is_one_clean_chunk():
     assert "RESOLUTION" in chunk.page_content
     assert "font-family" not in chunk.page_content
     assert chunk.metadata == {"doc_id": doc_id}
+
+
+def test_every_document_is_loaded():
+    chunks = load_corpus(Path("corpus"))
+
+    assert len({chunk.metadata["doc_id"] for chunk in chunks}) == 100
+
+
+def test_scan_without_matching_transcript_is_rejected(tmp_path):
+    doc_id = "runbooks/customer-ops/vip-escalation.pdf"
+    pdf = Path("corpus", doc_id)
+    with pytest.raises(ValueError, match="has no text"):
+        load_runbook(pdf, doc_id, tmp_path)
+
+    stale = tmp_path / "runbooks/customer-ops/vip-escalation.md"
+    stale.parent.mkdir(parents=True)
+    stale.write_text("<!-- sha256: 0000 -->\n# Old text\n")
+    with pytest.raises(ValueError, match="changed"):
+        load_runbook(pdf, doc_id, tmp_path)
+
