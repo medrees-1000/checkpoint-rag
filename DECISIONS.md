@@ -45,6 +45,11 @@ message (questions get split from answers, and sign-offs become noise). Why: the
 whole ticket is small, and details such as the 50 ms delay in HX-1156 appear only
 in the conversation, so they stay with the outcome.
 
+**Runbooks:** split at ALL-CAPS section headings. `STEP n` lines are not split, so
+a procedure stays in one chunk. Alternative: one chunk per step. Why: retrieving
+only some steps could drop a warning, such as the database check in step 2 of
+`deploy-rollback`.
+
 ## 3. Tiny intro chunks
 
 **Choice:** merge each product doc's intro (the text under the title) into its
@@ -67,6 +72,24 @@ dependency. **Why:** less code to maintain and explain.
 file and let OpenAI render it, which is less code. **Why:** I control and can see
 exactly what the model receives. Better accuracy is not measured. Limit: it
 assumes one image per page, and the code checks this.
+
+## 6. Embedding model
+
+**Choice:** `text-embedding-3-large` (3072 dimensions), for chunks and questions.
+**Alternative:** `text-embedding-3-small` (1536 dimensions, cheaper). **Why:** the
+cost difference is negligible at this size and it benchmarks slightly higher. The
+gain on this corpus is not measured.
+
+## 7. Vector IDs and re-runs
+
+**Choice:** IDs built from doc ID and chunk position. Upload first, then delete
+any ID that was not produced this run.
+
+**Alternatives:** random IDs (duplicates on every run), or empty the index and
+refill it (search is broken while it runs, and stays empty if the run fails).
+
+**Why:** re-running ingest leaves exactly the current chunks. Verified: two runs
+both gave 481 records.
 
 ## Open questions
 

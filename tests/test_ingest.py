@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from src.ingest import chunk_markdown, load_corpus, load_runbook, load_ticket
+from src.ingest import chunk_markdown, load_corpus, load_runbook, load_ticket, make_ids
 
 
 def test_intro_is_merged_into_first_section():
@@ -63,4 +63,13 @@ def test_scan_without_matching_transcript_is_rejected(tmp_path):
     stale.write_text("<!-- sha256: 0000 -->\n# Old text\n")
     with pytest.raises(ValueError, match="changed"):
         load_runbook(pdf, doc_id, tmp_path)
+
+
+def test_ids_are_unique_and_repeatable():
+    chunks = load_corpus(Path("corpus"))
+    ids = make_ids(chunks)
+
+    assert len(set(ids)) == len(chunks)
+    assert ids == make_ids(load_corpus(Path("corpus")))
+    assert ids[0] == f"{chunks[0].metadata['doc_id']}#0"
 

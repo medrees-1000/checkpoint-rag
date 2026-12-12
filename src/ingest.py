@@ -1,11 +1,23 @@
+import argparse
 import hashlib
+import os
 import re
+import sys
 from pathlib import Path
 
+from collections import Counter, defaultdict
 from bs4 import BeautifulSoup
+from dotenv import load_dotenv
 from langchain_core.documents import Document
+from langchain_openai import OpenAIEmbeddings
+from langchain_pinecone import PineconeVectorStore
 from langchain_text_splitters import MarkdownHeaderTextSplitter
+from pinecone import Pinecone, ServerlessSpec
 from pypdf import PdfReader
+
+# Questions must be embedded with the same model as the chunks.
+EMBEDDING_MODEL = "text-embedding-3-large"
+EMBEDDING_DIMENSIONS = 3072
 
 
 def chunk_markdown(text: str, doc_id: str) -> list[Document]:
@@ -144,3 +156,78 @@ def load_corpus(corpus: Path, transcripts: Path = Path("transcripts")) -> list[D
     for path in sorted(corpus.glob("tickets/*.html")):
         chunks.append(load_ticket(path.read_text(), path.relative_to(corpus).as_posix()))
     return chunks
+
+
+def make_ids(chunks: list[Document]) -> list[str]:
+    """Build one ID per chunk: "<doc_id>#<position within that document>".
+
+    Returns:
+        IDs in the same order as chunks, identical on every run.
+    """
+    # TODO 1: Keep a count of how many chunks you have seen for each doc_id.
+    count = defaultdict(int)
+    ids: list[str] = []
+
+    for chunk in chunks:
+        doc_id = chunk.metadata["doc_id"]
+        pos = count[doc_id]
+        count[doc_id] += 1
+        ids.append(f"{doc_id}#{pos}")
+
+    return ids
+
+
+def store_chunks(chunks: list[Document], index_name: str) -> None:
+    """Embed the chunks and make the Pinecone index hold exactly these.
+
+    Creates the index if it is missing, overwrites chunks with the same ID and
+    deletes any ID that is no longer produced.
+    """
+
+    client = Pinecone()
+    if not client.has_index(index_name):
+        client.create_index(
+            name=index_name, 
+            dimension=3072,
+            metric="cosine",
+            spec=ServerlessSpec(cloud='aws', region='us-east-1')
+        )
+    
+    index = client.Index(index_name)
+    embedding = OpenAIEmbeddings(model=EMBEDDING_MODEL)
+    pinecone_db = PineconeVectorStore(index=index, embedding=embedding)
+    
+    ids = make_ids(chunks)
+    pinecone_db.add_documents(chunks, ids=ids)
+    
+    expected_id = set(ids)
+    stale_ids: list[str] = []
+    for page in index.list():
+        for vec_id in page:
+            if vec_id not in expected_id:
+                stale_ids.append(vec_id)
+    
+        
+    if stale_ids:
+       index.delete(ids=stale_ids)
+
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Load the corpus into Pinecone.")
+    parser.add_argument("--corpus", type=Path, required=True)
+    args = parser.parse_args()
+    load_dotenv()
+    try:
+        chunks = load_corpus(args.corpus)
+    except ValueError as error:
+        sys.exit(f"Ingest stopped: {error}")
+    # An empty list would make store_chunks delete the whole index.
+    if not chunks:
+        sys.exit(f"Ingest stopped: no documents found in {args.corpus}")
+    store_chunks(chunks, os.environ["PINECONE_INDEX_NAME"])
+    print(f"Stored {len(chunks)} chunks.")
+
+
+if __name__ == "__main__":
+    main()
