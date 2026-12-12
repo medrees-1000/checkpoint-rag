@@ -1,3 +1,4 @@
+from bs4 import BeautifulSoup
 from langchain_core.documents import Document
 from langchain_text_splitters import MarkdownHeaderTextSplitter
 
@@ -61,4 +62,35 @@ def chunk_markdown(text: str, doc_id: str) -> list[Document]:
             
         chunk.metadata["doc_id"] = doc_id
     return merged_splits
+
+
+def load_ticket(html: str, doc_id: str) -> Document:
+    """Turn one ticket page into a single chunk of clean text.
+
+    Args:
+        html: The raw HTML of the file.
+        doc_id: Path relative to corpus/, e.g.
+            "tickets/ticket-1156-api-rate-limit-confusion.html".
+
+    Returns:
+        One chunk starting with the ticket ID and title, then the conversation
+        and resolution, with no CSS or markup, and doc_id in its metadata.
+    """
+    soup = BeautifulSoup(html, "html.parser")
+
+    def text(node, class_name: str) -> str:
+        return node.find(class_=class_name).get_text(" ", strip=True)
+
+    ticket_id = text(soup, "ticket-id").removeprefix("TICKET ")
+    title = soup.find("h1").get_text(" ", strip=True)
+
+    lines = [f"{ticket_id}: {title}"]
+    # Timestamps are left out: they add noise to the embedding.
+    for message in soup.find_all(class_="message"):
+        sender = text(message, "sender-name")
+        role = text(message, "role-badge")
+        lines.append(f"{sender} ({role}): {text(message, 'message-body')}")
+    lines.append(soup.find(class_="resolution").get_text(" ", strip=True))
+
+    return Document(page_content="\n\n".join(lines), metadata={"doc_id": doc_id})
 

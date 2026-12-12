@@ -56,6 +56,11 @@ answering anything) or drop it (loses information).
 **Why:** no text is lost and no near-empty chunk competes in retrieval. The effect
 on hit rate, MRR and precision@k is expected, not yet measured.
 
+## 4. HTML parsing for tickets
+
+**Choice:** BeautifulSoup. **Alternative:** the built-in `html.parser`, with no new
+dependency. **Why:** less code to maintain and explain.
+
 ## Open questions
 
 - **Indentation is lost in chunks (parked).** `MarkdownHeaderTextSplitter` strips

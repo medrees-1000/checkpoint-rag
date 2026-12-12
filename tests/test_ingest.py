@@ -1,4 +1,6 @@
-from src.ingest import chunk_markdown
+from pathlib import Path
+
+from src.ingest import chunk_markdown, load_ticket
 
 
 def test_intro_is_merged_into_first_section():
@@ -29,3 +31,14 @@ def test_intro_only_doc_is_not_lost():
     assert len(chunks) == 1
     assert "# Standalone Title" in chunks[0].page_content
     assert "Only intro text here." in chunks[0].page_content
+
+
+def test_ticket_is_one_clean_chunk():
+    doc_id = "tickets/ticket-1156-api-rate-limit-confusion.html"
+    chunk = load_ticket(Path("corpus", doc_id).read_text(), doc_id)
+
+    assert chunk.page_content.startswith("HX-1156: Hit 429 errors")
+    assert "50ms sleep" in chunk.page_content
+    assert "RESOLUTION" in chunk.page_content
+    assert "font-family" not in chunk.page_content
+    assert chunk.metadata == {"doc_id": doc_id}
