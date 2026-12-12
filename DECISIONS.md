@@ -1,0 +1,23 @@
+# Decisions
+
+## 1. Image-only PDFs (5 of the 25 runbooks)
+
+`pypdf` extracts no text from `onboarding-checklist`, `qbr-template`,
+`custom-sla-handling`, `plan-downgrade-workflow` and `vip-escalation`.
+
+**Choice:** a vision LLM transcribes each page once. I check the text against the
+page image and commit it, with the SHA-256 of the source PDF. Ingest reads the
+committed text and never calls the vision model. If a PDF's hash no longer
+matches, ingest stops with a clear message.
+
+**Alternatives:**
+- Local OCR (Tesseract): free and repeatable, but everyone who runs ingest needs
+  a system install.
+- Skip and log: simplest, but those documents could never be retrieved.
+
+**Why:** 5 pages is small enough to review in full, the cost should be tiny
+(estimate, not checked), and graders need nothing extra to install. Committed
+text means what gets ingested is what was reviewed.
+
+**Rejection rule:** any wrong, missing or added number, name or step fails the
+page. Formatting differences are fine.
