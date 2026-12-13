@@ -26,7 +26,7 @@ def main() -> None:
         case["scores"] = harness.score_case(case["query"], expected[case["id"]], case)
 
     report["first_summary"] = report["summary"]
-    report["summary"] = {n: mean(c["scores"][n]["score"] for c in report["cases"]) for n in harness.TARGETS}
+    report["summary"] = {n: mean(c["scores"][n]["score"] for c in report["cases"]) for n in report["cases"][0]["scores"]}
     report["passed"] = {n: report["summary"][n] >= t for n, t in harness.TARGETS.items()}
     report["settings"]["judge_model"] = harness.JUDGE_MODEL
     out.write_text(json.dumps(report, indent=2))

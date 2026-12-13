@@ -240,6 +240,11 @@ that judge was chosen first. Both judges scored the known unsupported claim 0.5
 three times. In the one disagreement checked by hand (Q038), `gpt-6-luna` was
 wrong: the chunk does support the claim.
 
+**Added answer relevancy (the README asks for it) and reran the 50 queries:**
+faithfulness 0.89, context precision 0.89, answer relevancy 0.997. Some low
+faithfulness scores are judge errors (Q033 and Q022: the "unsupported" steps are
+in the retrieved chunks), and single cases move between runs (Q042: 0.5, then 1.0).
+
 ## Open questions
 
 - **Indentation is lost in chunks (parked).** `MarkdownHeaderTextSplitter` strips

@@ -17,7 +17,7 @@ def test_run_writes_scores_summary_and_pass_flags(tmp_path, monkeypatch):
     assert report["passed"] == {"faithfulness": False, "context_precision": True}
 
 
-def test_score_case_returns_both_metrics_and_is_strict_on_faithfulness(monkeypatch):
+def test_score_case_returns_all_metrics_and_is_strict_on_faithfulness(monkeypatch):
     made = {}
 
     def fake(name):
@@ -29,9 +29,10 @@ def test_score_case_returns_both_metrics_and_is_strict_on_faithfulness(monkeypat
 
     monkeypatch.setattr(harness, "FaithfulnessMetric", fake("faithfulness"))
     monkeypatch.setattr(harness, "ContextualPrecisionMetric", fake("context_precision"))
+    monkeypatch.setattr(harness, "AnswerRelevancyMetric", fake("answer_relevancy"))
 
     scores = harness.score_case("q", "g", {"answer": "a", "sources": [], "contexts": ["t"]})
 
-    assert set(scores) == set(harness.TARGETS)
+    assert set(scores) == {*harness.TARGETS, "answer_relevancy"}
     assert scores["faithfulness"] == {"score": 1.0, "reason": "ok"}
     assert made["faithfulness"]["penalize_ambiguous_claims"] is True

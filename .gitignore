@@ -8,3 +8,6 @@ __pycache__/
 __MACOSX/
 evals/results/*
 !evals/results/.gitkeep
+
+# Personal presentation script
+LOOM.md

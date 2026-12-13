@@ -12,7 +12,7 @@ from dotenv import load_dotenv
 # Must be set before deepeval is imported: it sends usage data otherwise.
 os.environ.setdefault("DEEPEVAL_TELEMETRY_OPT_OUT", "1")
 
-from deepeval.metrics import ContextualPrecisionMetric, FaithfulnessMetric  # noqa: E402
+from deepeval.metrics import AnswerRelevancyMetric, ContextualPrecisionMetric, FaithfulnessMetric  # noqa: E402
 from deepeval.test_case import LLMTestCase  # noqa: E402
 
 from src import generate, retrieve  # noqa: E402
@@ -23,7 +23,7 @@ TARGETS = {"faithfulness": 0.70, "context_precision": 0.60}
 
 
 def score_case(question: str, expected_answer: str, result: dict) -> dict:
-    """Score one answered question with both metrics.
+    """Score one answered question with all three metrics.
 
     Args:
         question: The test question.
@@ -32,7 +32,7 @@ def score_case(question: str, expected_answer: str, result: dict) -> dict:
 
     Returns:
         {"faithfulness": {"score": float, "reason": str},
-         "context_precision": {"score": float, "reason": str}}
+         "context_precision": {...}, "answer_relevancy": {...}}
     """
     test_case = LLMTestCase(
         input=question, 
@@ -51,6 +51,8 @@ def score_case(question: str, expected_answer: str, result: dict) -> dict:
         async_mode=False,
     )
     
+    relevancy = AnswerRelevancyMetric(model=JUDGE_MODEL, async_mode=False)
+    relevancy.measure(test_case)
     faithfulness.measure(test_case)
     precision.measure(test_case)
     
@@ -59,6 +61,7 @@ def score_case(question: str, expected_answer: str, result: dict) -> dict:
             "score": faithfulness.score,
             "reason": faithfulness.reason,
         },
+        "answer_relevancy": {"score": relevancy.score, "reason": relevancy.reason},
         "context_precision": {
             "score": precision.score,
             "reason": precision.reason,
@@ -78,7 +81,7 @@ def run(test_set: Path, results_dir: Path, limit: int | None = None) -> Path:
         scores = score_case(query["query"], query["ground_truth_answer"], result)
         cases.append({"id": query["id"], "query": query["query"], **result, "scores": scores})
 
-    summary = {name: mean(c["scores"][name]["score"] for c in cases) for name in TARGETS}
+    summary = {name: mean(c["scores"][name]["score"] for c in cases) for name in cases[0]["scores"]}
     report = {
         "settings": {
             "retrieval_mode": retrieve.RETRIEVAL_MODE,
