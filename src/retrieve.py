@@ -12,6 +12,8 @@ from rank_bm25 import BM25Okapi
 
 from src.ingest import EMBEDDING_MODEL, load_corpus, make_ids
 
+RRF_CONSTANT = 60  # conventional value; softens the lead of 1st place
+
 
 def semantic_search(question: str, k: int) -> list[Document]:
     """Return the k chunks closest in meaning to the question.
@@ -75,3 +77,23 @@ def keyword_search(question: str, chunks: list[Document], k: int) -> list[Docume
 
     return [chunk for chunk, _ in ranked_pair[:k]]
 
+
+
+def merge_rrf(rankings: list[list[Document]], k: int) -> list[Document]:
+    """Merge ranked lists with Reciprocal Rank Fusion.
+
+    A chunk earns 1 / (RRF_CONSTANT + position) from every list it is in,
+    where the first position is 1.
+
+    Args:
+        rankings: Ranked lists of chunks, each best first. Chunks have an id.
+        k: How many merged chunks to return.
+
+    Returns:
+        Up to k chunks, each appearing once, highest total first.
+    """
+    # TODO 1: Add up each chunk's points across all lists, keyed by chunk id.
+    # TODO 2: Remember one Document for each id, so you can return it.
+    # TODO 3: Order the ids by total points, highest first.
+    # TODO 4: Return the Documents for the first k ids.
+    raise NotImplementedError

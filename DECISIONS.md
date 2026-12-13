@@ -133,6 +133,32 @@ can merge unrelated words such as `general` and `generate`).
 **Why:** people may not type the whole ID. Accepted cost: looser matching, and
 `429` does not match `429s`.
 
+## 11. Stop words in keyword search
+
+**First choice (later removed, see the end):** a short stop list of our own,
+applied in `tokenize`, so to both chunks and questions.
+
+**Alternatives:** a library list (another package, may drop words such as `not`
+or `under`), or leave it to RRF.
+
+**Why:** every word is visible. It was added after "What was the fix for HX-1156?"
+ranked a refund chunk above the ticket, mostly on the word `was`.
+
+**Observed (2 questions only):** HX-1156 stayed 4th, and the 429 question fell
+from 1st to 4th for ticket-1156.
+
+**10 questions** (`evals/my_questions.txt`, written by Claude, not by me; run with
+`uv run python -m evals.retrieval_check`), k=5:
+
+| Method | Hit rate@5 | MRR |
+|---|---|---|
+| Semantic | 1.00 | 0.95 |
+| Keyword, with stop list | 0.80 | 0.67 |
+| Keyword, without | 0.80 | 0.80 |
+
+**Final: removed the stop list.** It found the same questions but ranked two of
+them lower. The "with" row can no longer be reproduced from the current code.
+
 ## Open questions
 
 - **Indentation is lost in chunks (parked).** `MarkdownHeaderTextSplitter` strips
