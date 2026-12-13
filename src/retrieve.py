@@ -13,6 +13,8 @@ from collections import defaultdict
 
 from src.ingest import EMBEDDING_MODEL, load_corpus, make_ids
 
+# "semantic" or "hybrid". Semantic won on 15 questions (DECISIONS.md 8).
+RETRIEVAL_MODE = "semantic"
 RRF_CONSTANT = 60  # conventional value; softens the lead of 1st place
 CANDIDATES = 20  # how many chunks each search hands to the merge
 TOP_K = 5  # how many merged chunks go to the LLM
@@ -115,17 +117,18 @@ def merge_rrf(rankings: list[list[Document]], k: int) -> list[Document]:
 
 
 def retrieve(question: str, chunks: list[Document], k: int = TOP_K) -> list[Document]:
-    """Return the k best chunks for the question, using both searches.
+    """Return the k best chunks for the question, as RETRIEVAL_MODE says.
 
     Args:
         question: The user's question, unchanged.
         chunks: All chunks, from load_chunks(). Keyword search needs them.
         k: How many chunks to return.
     """
-    # TODO 1: Get CANDIDATES chunks from semantic search.
+    if RETRIEVAL_MODE == "semantic":
+        return semantic_search(question, k=k)
+    if RETRIEVAL_MODE != "hybrid":
+        raise ValueError(f"Unknown RETRIEVAL_MODE: {RETRIEVAL_MODE}")
     semantic_hits = semantic_search(question, k=CANDIDATES)
-    # TODO 2: Get CANDIDATES chunks from keyword search.
     keywords_hits = keyword_search(question, chunks, k=CANDIDATES)
-    # TODO 3: Merge the two lists and return the best k.
     return merge_rrf([semantic_hits, keywords_hits], k=k)
 

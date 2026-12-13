@@ -114,6 +114,26 @@ right. Add a reranker only if the right chunk is retrieved but ranked too low.
 similarity and hybrid with the same question text, chunks and k; compare hit
 rate@k and MRR.
 
+**Measured (10 questions written by Claude, k=5):** semantic hit@5 1.00, MRR 0.95;
+keyword 0.80, 0.80; hybrid 0.90, 0.83. On these questions hybrid is **worse** than
+semantic alone: one right document dropped out of the top 5 and another fell from
+1st to 3rd.
+
+**Rule, fixed before the next run:** add 5 exact-ID and code questions
+(`evals/my_code_questions.txt`, by Claude). On all 15, keep hybrid only if it
+matches or beats semantic on both hit rate@5 and MRR; otherwise use semantic.
+
+**Result (15 questions, k=5), and final choice: semantic only.**
+
+| Method | 10 general: hit, MRR | 5 code: hit, MRR | All 15: hit, MRR |
+|---|---|---|---|
+| Semantic | 1.00, 0.95 | 0.80, 0.70 | 0.93, 0.87 |
+| Hybrid | 0.90, 0.83 | 1.00, 0.87 | 0.93, 0.84 |
+
+Hybrid is better on exact IDs and codes and worse on general questions. To switch,
+set `RETRIEVAL_MODE = "hybrid"` in `src/retrieve.py`. Revisit if real questions
+are mostly IDs and codes.
+
 ## 9. Where keyword search runs
 
 **Choice:** BM25 in memory, over the chunks from `load_corpus`.
