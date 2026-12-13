@@ -193,6 +193,53 @@ them lower. The "with" row can no longer be reproduced from the current code.
 **Known weakness of the merge:** if one search misses the right chunk, a weaker
 chunk found by both can overtake it.
 
+## 13. How strict the answer prompt is
+
+**Choice:** facts only from the retrieved chunks; answer what they support and
+say what they do not cover.
+
+**Alternatives:** strict refusal (unhelpful on partial matches), open to general
+knowledge (can invent policy).
+
+**Why:** a user must be able to tell "Helix does not offer this" from "the
+assistant did not find it".
+
+**Known limits:** the instruction does not guarantee the model obeys, and a
+faithful answer is still wrong if retrieval missed a chunk. Context recall would
+show that; faithfulness and context precision may not.
+
+## 14. Evals: DeepEval, strict faithfulness
+
+**Choice:** DeepEval, run from `evals/harness.py`, with
+`penalize_ambiguous_claims=True` for faithfulness.
+
+**Alternatives:** Ragas, our own judge prompts, or DeepEval's default, which
+passes any claim the chunks do not contradict.
+
+**Why:** both required metrics are built in and each score comes with a reason.
+The strict setting tests what the prompt promises. Checked on one example: the
+unsupported claim "contact support" scored 1.0 by default and 0.5 strict.
+
+**Limits:** the judge is the same model as the generator. Context precision does
+not show missing chunks.
+
+**First full run (2026-12-13, 50 queries, semantic, k=5):** faithfulness 0.89
+(target 0.70, 8 cases below), context precision 0.88 (target 0.60, 4 below).
+10 queries did not retrieve every expected document; all 50 retrieved at least
+one. These failures are reported, not used to tune retrieval.
+
+**Second judge (`gpt-6-sol`, same saved answers and chunks, `evals/rejudge.py`):**
+
+| Judge | Faithfulness (below target) | Context precision (below target) |
+|---|---|---|
+| gpt-6-luna | 0.89 (8) | 0.88 (4) |
+| gpt-6-sol | 0.94 (3) | 0.89 (3) |
+
+Both pass with either judge. The `gpt-6-luna` numbers stay the headline, since
+that judge was chosen first. Both judges scored the known unsupported claim 0.5
+three times. In the one disagreement checked by hand (Q038), `gpt-6-luna` was
+wrong: the chunk does support the claim.
+
 ## Open questions
 
 - **Indentation is lost in chunks (parked).** `MarkdownHeaderTextSplitter` strips
