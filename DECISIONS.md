@@ -91,6 +91,48 @@ refill it (search is broken while it runs, and stays empty if the run fails).
 **Why:** re-running ingest leaves exactly the current chunks. Verified: two runs
 both gave 481 records.
 
+## 8. Retrieval: hybrid search, merged by rank
+
+**Choice:** semantic search plus keyword search, merged with Reciprocal Rank
+Fusion (RRF), equal weights to start.
+
+**Alternatives:**
+- Similarity only: simplest, but can miss exact tokens such as `429` or `HX-1156`.
+- MMR: less repetition, but does nothing for exact tokens.
+- Min-max merge: keeps score gaps, but can turn a tiny gap into a huge one.
+- Z-score merge: less distorted by one extreme score, harder to explain.
+- Reranker: possibly the best ordering, but another model call per question.
+
+**Why:** the two searches cover each other's blind spots, and their scores are on
+different scales, which ranks avoid. Accepted cost: RRF loses the size of a gap,
+so a weak chunk can look nearly as good as a strong one.
+
+**Not yet proven:** that hybrid beats similarity only, and that equal weights are
+right. Add a reranker only if the right chunk is retrieved but ranked too low.
+
+**How to measure:** my own questions, each with a known source document. Run
+similarity and hybrid with the same question text, chunks and k; compare hit
+rate@k and MRR.
+
+## 9. Where keyword search runs
+
+**Choice:** BM25 in memory, over the chunks from `load_corpus`.
+**Alternative:** a second, sparse Pinecone index. **Why:** we have 481 chunks, so
+there is no scale problem, and it is easier to see and explain. **Revisit if** the
+corpus grows enough that rebuilding at each start is too slow.
+
+## 10. How keyword search splits text into words
+
+**Choice:** lowercase, keep runs of letters and numbers, so `HX-1156` becomes
+`hx` and `1156`.
+
+**Alternatives:** split on spaces (case and punctuation block matches), keep
+hyphens (`1156` alone would not find `HX-1156`), add stemming (another package,
+can merge unrelated words such as `general` and `generate`).
+
+**Why:** people may not type the whole ID. Accepted cost: looser matching, and
+`429` does not match `429s`.
+
 ## Open questions
 
 - **Indentation is lost in chunks (parked).** `MarkdownHeaderTextSplitter` strips
