@@ -159,6 +159,20 @@ from 1st to 4th for ticket-1156.
 **Final: removed the stop list.** It found the same questions but ranked two of
 them lower. The "with" row can no longer be reproduced from the current code.
 
+## 12. How many chunks
+
+**Choice:** 5 chunks to the LLM. Each search hands 20 candidates to the merge
+(set by Claude, not compared).
+
+**Alternatives:** 3 (may cut off an answer spread over several sections), 10
+(more noise and cost, and may lower context precision).
+
+**Why:** room for answers spread over sections without passing on much noise.
+**Not yet proven:** check against context precision in the evals.
+
+**Known weakness of the merge:** if one search misses the right chunk, a weaker
+chunk found by both can overtake it.
+
 ## Open questions
 
 - **Indentation is lost in chunks (parked).** `MarkdownHeaderTextSplitter` strips

@@ -9,10 +9,13 @@ from langchain_openai import OpenAIEmbeddings
 from langchain_pinecone import PineconeVectorStore
 from pinecone import Pinecone
 from rank_bm25 import BM25Okapi
+from collections import defaultdict 
 
 from src.ingest import EMBEDDING_MODEL, load_corpus, make_ids
 
 RRF_CONSTANT = 60  # conventional value; softens the lead of 1st place
+CANDIDATES = 20  # how many chunks each search hands to the merge
+TOP_K = 5  # how many merged chunks go to the LLM
 
 
 def semantic_search(question: str, k: int) -> list[Document]:
@@ -92,8 +95,37 @@ def merge_rrf(rankings: list[list[Document]], k: int) -> list[Document]:
     Returns:
         Up to k chunks, each appearing once, highest total first.
     """
-    # TODO 1: Add up each chunk's points across all lists, keyed by chunk id.
-    # TODO 2: Remember one Document for each id, so you can return it.
-    # TODO 3: Order the ids by total points, highest first.
-    # TODO 4: Return the Documents for the first k ids.
-    raise NotImplementedError
+
+    if not rankings or k <= 0:
+        return []
+    
+    scores_by_id = defaultdict(float)
+    docs_by_id: dict[str, Document] = {}
+    
+    for ranking in rankings:
+        for rank, doc in enumerate(ranking, start=1):
+            if doc.id is None:
+                raise ValueError(f"Chunk has no id: {doc.metadata}")
+            docs_by_id.setdefault(doc.id, doc)
+            scores_by_id[doc.id] += 1.0 / (RRF_CONSTANT + rank)
+
+    ranked_items = sorted(scores_by_id.items(), key=lambda item: item[1], reverse=True)
+
+    return [docs_by_id[doc_id] for doc_id, _ in ranked_items[:k]]
+
+
+def retrieve(question: str, chunks: list[Document], k: int = TOP_K) -> list[Document]:
+    """Return the k best chunks for the question, using both searches.
+
+    Args:
+        question: The user's question, unchanged.
+        chunks: All chunks, from load_chunks(). Keyword search needs them.
+        k: How many chunks to return.
+    """
+    # TODO 1: Get CANDIDATES chunks from semantic search.
+    semantic_hits = semantic_search(question, k=CANDIDATES)
+    # TODO 2: Get CANDIDATES chunks from keyword search.
+    keywords_hits = keyword_search(question, chunks, k=CANDIDATES)
+    # TODO 3: Merge the two lists and return the best k.
+    return merge_rrf([semantic_hits, keywords_hits], k=k)
+
