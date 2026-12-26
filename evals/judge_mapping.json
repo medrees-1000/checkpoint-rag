@@ -1,0 +1,1073 @@
+{
+  "Q045": {
+    "luna": [
+      {
+        "judge_claim": "The reported departure of a primary champion is presented as a strong churn-risk signal, even though the customer has just renewed.",
+        "verdict": "borderline",
+        "listed": [
+          1
+        ],
+        "flags": [
+          1
+        ],
+        "unclear": false
+      },
+      {
+        "judge_claim": "The playbook treats a primary champion\u2019s departure as both a strong indicator and one of the conditions for a renewal being at risk; the text does not say that a recent renewal is itself at risk or define a post-renewal process.",
+        "verdict": "yes",
+        "listed": [
+          2,
+          3,
+          4
+        ],
+        "flags": [],
+        "unclear": false
+      },
+      {
+        "judge_claim": "The playbook says champion departures are detected through integration data and that the CSM is notified within 24 hours of detection.",
+        "verdict": "yes",
+        "listed": [
+          5,
+          6
+        ],
+        "flags": [],
+        "unclear": false
+      },
+      {
+        "judge_claim": "The listed renewal-forecasting inputs are health score, recent interactions, usage trend, outstanding issues, contract or pricing discussions, and competitive evaluations.",
+        "verdict": "yes",
+        "listed": [
+          7
+        ],
+        "flags": [],
+        "unclear": false
+      },
+      {
+        "judge_claim": "As a suggested next step, the text recommends asking the customer who will own the relationship going forward.",
+        "verdict": "borderline",
+        "listed": [
+          8
+        ],
+        "flags": [
+          8
+        ],
+        "unclear": false
+      },
+      {
+        "judge_claim": "The provided guidance does not prescribe specific follow-up actions or explain how to classify risk immediately after a renewal.",
+        "verdict": "yes",
+        "listed": [
+          9
+        ],
+        "flags": [],
+        "unclear": false
+      }
+    ],
+    "sol": [
+      {
+        "judge_claim": "The customer has just renewed, and a primary champion\u2019s departure has been reported but not confirmed.",
+        "verdict": "borderline",
+        "listed": [],
+        "flags": [],
+        "unclear": false
+      },
+      {
+        "judge_claim": "The reported departure of a primary champion is a strong churn-risk signal despite the customer\u2019s recent renewal.",
+        "verdict": "borderline",
+        "listed": [
+          1
+        ],
+        "flags": [
+          1
+        ],
+        "unclear": false
+      },
+      {
+        "judge_claim": "The playbook identifies a primary champion leaving as both a strong indicator of risk and a condition under which a renewal is at risk.",
+        "verdict": "yes",
+        "listed": [
+          2,
+          3
+        ],
+        "flags": [],
+        "unclear": false
+      },
+      {
+        "judge_claim": "The playbook says champion departures are detected through integration data and the CSM is notified within 24 hours of detection.",
+        "verdict": "yes",
+        "listed": [
+          5,
+          6
+        ],
+        "flags": [],
+        "unclear": false
+      },
+      {
+        "judge_claim": "The playbook lists health score, recent interactions, usage trend, outstanding issues, contract or pricing discussions, and competitive evaluations as renewal-forecasting inputs.",
+        "verdict": "yes",
+        "listed": [
+          7
+        ],
+        "flags": [],
+        "unclear": false
+      },
+      {
+        "judge_claim": "The provided context does not say that the customer\u2019s recent renewal is itself at risk or define a post-renewal process.",
+        "verdict": "yes",
+        "listed": [
+          4
+        ],
+        "flags": [],
+        "unclear": false
+      },
+      {
+        "judge_claim": "The provided guidance does not prescribe specific follow-up actions or explain how to classify risk immediately after a renewal.",
+        "verdict": "yes",
+        "listed": [
+          9
+        ],
+        "flags": [],
+        "unclear": false
+      }
+    ]
+  },
+  "Q008": {
+    "luna": [
+      {
+        "judge_claim": "The webhook signature is in the `X-Helix-Signature` header.",
+        "verdict": "yes",
+        "listed": [
+          1
+        ],
+        "flags": [],
+        "unclear": false
+      }
+    ],
+    "sol": [
+      {
+        "judge_claim": "The webhook signature is in the `X-Helix-Signature` header.",
+        "verdict": "yes",
+        "listed": [
+          1
+        ],
+        "flags": [],
+        "unclear": false
+      }
+    ]
+  },
+  "Q047": {
+    "luna": [
+      {
+        "judge_claim": "The text describes the procedure as a high-impact manual procedure that should be executed only under the direction of an incident commander.",
+        "verdict": "borderline",
+        "listed": [
+          1,
+          2
+        ],
+        "flags": [
+          1
+        ],
+        "unclear": false
+      },
+      {
+        "judge_claim": "Before failover, the procedure says to confirm that the replica is healthy and replication lag is under 5 seconds using the replication monitoring dashboard.",
+        "verdict": "yes",
+        "listed": [
+          3,
+          4,
+          5
+        ],
+        "flags": [],
+        "unclear": false
+      },
+      {
+        "judge_claim": "The procedure stops writes by scaling the `api-server` deployment to zero replicas with `kubectl scale deployment/api-server --replicas=0`.",
+        "verdict": "borderline",
+        "listed": [
+          6
+        ],
+        "flags": [
+          6
+        ],
+        "unclear": false
+      },
+      {
+        "judge_claim": "The text states that workflow runs already in flight will fail during the failover.",
+        "verdict": "yes",
+        "listed": [
+          7
+        ],
+        "flags": [],
+        "unclear": false
+      },
+      {
+        "judge_claim": "The procedure says to wait for replication to catch up by running `psql -c 'SELECT pg_last_wal_receive_lsn(), pg_last_wal_replay_lsn();'` on the replica until the receive and replay LSN values match.",
+        "verdict": "borderline",
+        "listed": [
+          8
+        ],
+        "flags": [
+          8
+        ],
+        "unclear": false
+      },
+      {
+        "judge_claim": "The procedure promotes the replica by running `pg_ctl promote -D /var/lib/postgresql/data`.",
+        "verdict": "yes",
+        "listed": [
+          9
+        ],
+        "flags": [],
+        "unclear": false
+      },
+      {
+        "judge_claim": "The procedure updates DNS by pointing `db-primary.helix.io` to the new primary\u2019s IP.",
+        "verdict": "yes",
+        "listed": [
+          10
+        ],
+        "flags": [],
+        "unclear": false
+      },
+      {
+        "judge_claim": "The text states that the DNS TTL is 60 seconds and instructs allowing 90 seconds for propagation.",
+        "verdict": "yes",
+        "listed": [
+          11,
+          12
+        ],
+        "flags": [],
+        "unclear": false
+      },
+      {
+        "judge_claim": "The procedure resumes writes by scaling the `api-server` deployment to 20 replicas and says to monitor error rates closely for the next 15 minutes.",
+        "verdict": "yes",
+        "listed": [
+          13,
+          14
+        ],
+        "flags": [],
+        "unclear": false
+      },
+      {
+        "judge_claim": "The procedure says to provision a new replica from the latest snapshot.",
+        "verdict": "yes",
+        "listed": [
+          15
+        ],
+        "flags": [],
+        "unclear": false
+      },
+      {
+        "judge_claim": "The text states that there is no failover capacity until the replacement replica is in sync.",
+        "verdict": "yes",
+        "listed": [
+          16
+        ],
+        "flags": [],
+        "unclear": false
+      },
+      {
+        "judge_claim": "The rollback instructions say that if the failover fails or causes more impact, writes should be stopped again and DNS pointed back to the original primary if it is still healthy.",
+        "verdict": "yes",
+        "listed": [
+          17,
+          18
+        ],
+        "flags": [],
+        "unclear": false
+      },
+      {
+        "judge_claim": "If the original primary is unhealthy, the rollback instructions say to restore from the most recent backup; the stated RPO is 5 minutes.",
+        "verdict": "yes",
+        "listed": [
+          19,
+          20
+        ],
+        "flags": [],
+        "unclear": false
+      },
+      {
+        "judge_claim": "The text says the runbook does not specify further validation steps or detailed recovery commands beyond the instructions provided.",
+        "verdict": "borderline",
+        "listed": [
+          21
+        ],
+        "flags": [
+          21
+        ],
+        "unclear": false
+      }
+    ],
+    "sol": [
+      {
+        "judge_claim": "The described failover is a high-impact manual procedure that should be executed only under an incident commander's direction.",
+        "verdict": "yes",
+        "listed": [
+          1,
+          2
+        ],
+        "flags": [],
+        "unclear": false
+      },
+      {
+        "judge_claim": "Before the failover, the procedure calls for confirming on the replication monitoring dashboard that the replica is healthy and replication lag is under 5 seconds.",
+        "verdict": "yes",
+        "listed": [
+          3,
+          4,
+          5
+        ],
+        "flags": [],
+        "unclear": false
+      },
+      {
+        "judge_claim": "The procedure stops writes by scaling the api-server deployment to zero replicas from the bastion using `kubectl scale deployment/api-server --replicas=0`.",
+        "verdict": "borderline",
+        "listed": [
+          6
+        ],
+        "flags": [
+          6
+        ],
+        "unclear": false
+      },
+      {
+        "judge_claim": "Workflow runs already in flight will fail when the API server is stopped during the failover.",
+        "verdict": "yes",
+        "listed": [
+          7
+        ],
+        "flags": [],
+        "unclear": false
+      },
+      {
+        "judge_claim": "The procedure waits for replication to catch up by running `psql -c 'SELECT pg_last_wal_receive_lsn(), pg_last_wal_replay_lsn();'` on the replica until the two values match.",
+        "verdict": "borderline",
+        "listed": [
+          8
+        ],
+        "flags": [
+          8
+        ],
+        "unclear": false
+      },
+      {
+        "judge_claim": "The procedure promotes the replica using `pg_ctl promote -D /var/lib/postgresql/data`.",
+        "verdict": "yes",
+        "listed": [
+          9
+        ],
+        "flags": [],
+        "unclear": false
+      },
+      {
+        "judge_claim": "After promotion, the procedure points `db-primary.helix.io` to the new primary's IP.",
+        "verdict": "yes",
+        "listed": [
+          10
+        ],
+        "flags": [],
+        "unclear": false
+      },
+      {
+        "judge_claim": "The DNS record has a stated TTL of 60 seconds, and the procedure allows 90 seconds for propagation.",
+        "verdict": "yes",
+        "listed": [
+          11,
+          12
+        ],
+        "flags": [],
+        "unclear": false
+      },
+      {
+        "judge_claim": "The procedure resumes writes by scaling the api-server deployment to 20 replicas using `kubectl scale deployment/api-server --replicas=20`.",
+        "verdict": "borderline",
+        "listed": [
+          13
+        ],
+        "flags": [
+          13
+        ],
+        "unclear": false
+      },
+      {
+        "judge_claim": "The procedure calls for closely monitoring error rates for 15 minutes after writes resume.",
+        "verdict": "yes",
+        "listed": [
+          14
+        ],
+        "flags": [],
+        "unclear": false
+      },
+      {
+        "judge_claim": "The procedure provisions a new replica from the latest snapshot.",
+        "verdict": "yes",
+        "listed": [
+          15
+        ],
+        "flags": [],
+        "unclear": false
+      },
+      {
+        "judge_claim": "After promotion, there is no replica until the replacement is provisioned and in sync, and there is no failover capacity until then.",
+        "verdict": "borderline",
+        "listed": [
+          16
+        ],
+        "flags": [
+          16
+        ],
+        "unclear": true
+      },
+      {
+        "judge_claim": "If the failover fails or causes more impact, the procedure calls for stopping writes again and pointing DNS back to the original primary if it is still healthy.",
+        "verdict": "yes",
+        "listed": [
+          17,
+          18
+        ],
+        "flags": [],
+        "unclear": false
+      },
+      {
+        "judge_claim": "If the original primary is unhealthy, the procedure calls for restoring from the most recent backup.",
+        "verdict": "yes",
+        "listed": [
+          19
+        ],
+        "flags": [],
+        "unclear": false
+      },
+      {
+        "judge_claim": "The stated recovery point objective (RPO) is 5 minutes.",
+        "verdict": "yes",
+        "listed": [
+          20
+        ],
+        "flags": [],
+        "unclear": false
+      },
+      {
+        "judge_claim": "The provided runbook does not specify further validation steps or detailed recovery commands beyond these instructions.",
+        "verdict": "borderline",
+        "listed": [
+          21
+        ],
+        "flags": [
+          21
+        ],
+        "unclear": false
+      }
+    ]
+  },
+  "Q015": {
+    "luna": [
+      {
+        "judge_claim": "Scheduled workflows run in UTC rather than the user's local time.",
+        "verdict": "yes",
+        "listed": [
+          1
+        ],
+        "flags": [],
+        "unclear": false
+      },
+      {
+        "judge_claim": "Helix does not currently support per-workflow timezones, so a scheduled run may appear on a different local date or at a different local hour.",
+        "verdict": "yes",
+        "listed": [
+          2,
+          3
+        ],
+        "flags": [],
+        "unclear": false
+      },
+      {
+        "judge_claim": "Daylight saving time does not change the UTC schedule, but it can shift the local trigger time by an hour.",
+        "verdict": "yes",
+        "listed": [
+          4,
+          5
+        ],
+        "flags": [],
+        "unclear": false
+      }
+    ],
+    "sol": [
+      {
+        "judge_claim": "Scheduled workflows run in UTC rather than the user's local time.",
+        "verdict": "yes",
+        "listed": [
+          1
+        ],
+        "flags": [],
+        "unclear": false
+      },
+      {
+        "judge_claim": "Helix does not currently support per-workflow timezones.",
+        "verdict": "yes",
+        "listed": [
+          2
+        ],
+        "flags": [],
+        "unclear": false
+      },
+      {
+        "judge_claim": "Because scheduled workflows run in UTC, a scheduled run may appear on a different local date or at a different local hour.",
+        "verdict": "yes",
+        "listed": [
+          3
+        ],
+        "flags": [],
+        "unclear": false
+      },
+      {
+        "judge_claim": "Daylight saving time does not change a scheduled workflow's UTC schedule, but it can shift the local trigger time by an hour.",
+        "verdict": "yes",
+        "listed": [
+          4,
+          5
+        ],
+        "flags": [],
+        "unclear": false
+      }
+    ]
+  },
+  "Q025": {
+    "luna": [
+      {
+        "judge_claim": "The limit described is enforced as a token bucket rather than as a simple counter that resets each minute.",
+        "verdict": "yes",
+        "listed": [
+          1
+        ],
+        "flags": [],
+        "unclear": false
+      },
+      {
+        "judge_claim": "In the example, the token bucket holds 1,000 tokens and refills at about 17 tokens per second.",
+        "verdict": "yes",
+        "listed": [
+          2,
+          3
+        ],
+        "flags": [],
+        "unclear": false
+      },
+      {
+        "judge_claim": "A large burst of requests can empty the bucket before it refills, causing 429 responses even when the total number of requests is below 1,000 for the minute.",
+        "verdict": "yes",
+        "listed": [
+          4
+        ],
+        "flags": [],
+        "unclear": false
+      },
+      {
+        "judge_claim": "The limits described are shared across API keys in the same workspace.",
+        "verdict": "yes",
+        "listed": [
+          5
+        ],
+        "flags": [],
+        "unclear": false
+      },
+      {
+        "judge_claim": "To handle 429 responses, the text recommends waiting for the duration specified in the `Retry-After` header and considering spreading requests out.",
+        "verdict": "yes",
+        "listed": [
+          6,
+          7
+        ],
+        "flags": [],
+        "unclear": false
+      },
+      {
+        "judge_claim": "The `X-RateLimit-Remaining` header shows the remaining budget on each response.",
+        "verdict": "yes",
+        "listed": [
+          8
+        ],
+        "flags": [],
+        "unclear": false
+      },
+      {
+        "judge_claim": "The provided context does not show the request pattern or current bucket state, so it cannot determine whether this rate limit behavior is causing the issue in the user's case.",
+        "verdict": "no",
+        "listed": [
+          9
+        ],
+        "flags": [
+          9
+        ],
+        "unclear": false
+      }
+    ],
+    "sol": [
+      {
+        "judge_claim": "The limit described in the AI output is enforced as a token bucket rather than a counter that resets each minute.",
+        "verdict": "yes",
+        "listed": [
+          1
+        ],
+        "flags": [],
+        "unclear": false
+      },
+      {
+        "judge_claim": "In the example described, the token bucket holds 1,000 tokens and refills at about 17 tokens per second.",
+        "verdict": "yes",
+        "listed": [
+          2,
+          3
+        ],
+        "flags": [],
+        "unclear": false
+      },
+      {
+        "judge_claim": "In that example, a large burst of requests can empty the bucket before it refills, causing 429 responses even when the total number of requests is below 1,000 for the minute.",
+        "verdict": "borderline",
+        "listed": [
+          4
+        ],
+        "flags": [
+          4
+        ],
+        "unclear": false
+      },
+      {
+        "judge_claim": "The described limits are shared across API keys in the same workspace.",
+        "verdict": "yes",
+        "listed": [
+          5
+        ],
+        "flags": [],
+        "unclear": false
+      },
+      {
+        "judge_claim": "The `Retry-After` header provides a duration to wait after a 429 response.",
+        "verdict": "yes",
+        "listed": [
+          6
+        ],
+        "flags": [],
+        "unclear": false
+      },
+      {
+        "judge_claim": "The `X-RateLimit-Remaining` header shows the remaining budget on each response.",
+        "verdict": "yes",
+        "listed": [
+          8
+        ],
+        "flags": [],
+        "unclear": false
+      },
+      {
+        "judge_claim": "The available context does not show the user's request pattern or current bucket state, so it cannot establish whether an emptied token bucket caused the 429 responses in that case.",
+        "verdict": "no",
+        "listed": [
+          9
+        ],
+        "flags": [
+          9
+        ],
+        "unclear": false
+      }
+    ]
+  },
+  "Q049": {
+    "luna": [
+      {
+        "judge_claim": "The output recommends using the delivery dashboard\u2019s failure pattern to guide diagnosis: one failing destination suggests an endpoint-side issue, all destinations failing suggests a Helix-side issue, and only one event type failing suggests a publisher regression.",
+        "verdict": "yes",
+        "listed": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "flags": [],
+        "unclear": false
+      },
+      {
+        "judge_claim": "The output recommends inspecting the subscription\u2019s Delivery Logs and response codes; it says a 4xx means the customer endpoint is rejecting the request, possibly because of authentication or signature verification, while a 5xx indicates the endpoint may be down.",
+        "verdict": "yes",
+        "listed": [
+          5,
+          6,
+          7,
+          8
+        ],
+        "flags": [],
+        "unclear": false
+      },
+      {
+        "judge_claim": "The output recommends checking the endpoint\u2019s access logs to confirm what is returning the error.",
+        "verdict": "borderline",
+        "listed": [
+          9
+        ],
+        "flags": [
+          9
+        ],
+        "unclear": false
+      },
+      {
+        "judge_claim": "The output says Helix sends an `X-Helix-Signature` value that is an HMAC-SHA256 signature of the request body, using the subscription secret.",
+        "verdict": "yes",
+        "listed": [
+          10,
+          11
+        ],
+        "flags": [],
+        "unclear": false
+      },
+      {
+        "judge_claim": "The output identifies verifying the signature against the raw request-body bytes, rather than parsed and re-serialized JSON, as a common gotcha: re-serialization changes the bytes and can make a valid signature appear invalid.",
+        "verdict": "yes",
+        "listed": [
+          12,
+          13
+        ],
+        "flags": [],
+        "unclear": false
+      },
+      {
+        "judge_claim": "The output says the provided context does not specify a complete diagnostic procedure for testing signature mismatches beyond checking delivery logs, endpoint logs, and the signature method.",
+        "verdict": "borderline",
+        "listed": [
+          14
+        ],
+        "flags": [
+          14
+        ],
+        "unclear": false
+      }
+    ],
+    "sol": [
+      {
+        "judge_claim": "In Helix delivery diagnostics, a failure affecting one destination suggests an endpoint-side issue, while failures affecting all destinations suggest a Helix-side issue.",
+        "verdict": "yes",
+        "listed": [
+          2,
+          3
+        ],
+        "flags": [],
+        "unclear": false
+      },
+      {
+        "judge_claim": "If only one event type is failing in Helix delivery, that suggests a publisher regression.",
+        "verdict": "yes",
+        "listed": [
+          4
+        ],
+        "flags": [],
+        "unclear": false
+      },
+      {
+        "judge_claim": "A 4xx response in a subscription\u2019s Delivery Logs means the customer endpoint is rejecting the request, possibly because of authentication or signature verification.",
+        "verdict": "yes",
+        "listed": [
+          6,
+          7
+        ],
+        "flags": [],
+        "unclear": false
+      },
+      {
+        "judge_claim": "A 5xx response in a subscription\u2019s Delivery Logs indicates that the endpoint may be down.",
+        "verdict": "yes",
+        "listed": [
+          8
+        ],
+        "flags": [],
+        "unclear": false
+      },
+      {
+        "judge_claim": "Helix sends an `X-Helix-Signature` header containing an HMAC-SHA256 signature of the request body generated using the subscription secret.",
+        "verdict": "yes",
+        "listed": [
+          10,
+          11
+        ],
+        "flags": [],
+        "unclear": false
+      },
+      {
+        "judge_claim": "Helix signatures should be verified against the raw request-body bytes rather than parsed and re-serialized JSON, because re-serialization changes the bytes and can make a valid signature appear invalid.",
+        "verdict": "yes",
+        "listed": [
+          12,
+          13
+        ],
+        "flags": [],
+        "unclear": false
+      },
+      {
+        "judge_claim": "The provided context does not specify a complete procedure for diagnosing signature mismatches beyond checking delivery logs, endpoint logs, and the signature method.",
+        "verdict": "borderline",
+        "listed": [
+          14
+        ],
+        "flags": [
+          14
+        ],
+        "unclear": false
+      }
+    ]
+  },
+  "Q021": {
+    "luna": [
+      {
+        "judge_claim": "By default, Helix retries a failed workflow step up to 3 times, after 1 minute, 5 minutes, and 25 minutes.",
+        "verdict": "yes",
+        "listed": [
+          1,
+          2
+        ],
+        "flags": [],
+        "unclear": false
+      },
+      {
+        "judge_claim": "If all retries fail, the run is marked Failed.",
+        "verdict": "yes",
+        "listed": [
+          3
+        ],
+        "flags": [],
+        "unclear": false
+      },
+      {
+        "judge_claim": "Individual steps can have custom retry settings.",
+        "verdict": "yes",
+        "listed": [
+          4
+        ],
+        "flags": [],
+        "unclear": false
+      }
+    ],
+    "sol": [
+      {
+        "judge_claim": "By default, Helix retries a failed workflow step up to three times, after 1 minute, 5 minutes, and 25 minutes.",
+        "verdict": "yes",
+        "listed": [
+          1,
+          2
+        ],
+        "flags": [],
+        "unclear": false
+      },
+      {
+        "judge_claim": "If all retries of a failed workflow step fail, Helix marks the run as Failed.",
+        "verdict": "yes",
+        "listed": [
+          3
+        ],
+        "flags": [],
+        "unclear": false
+      },
+      {
+        "judge_claim": "Individual Helix workflow steps can have custom retry settings.",
+        "verdict": "yes",
+        "listed": [
+          4
+        ],
+        "flags": [],
+        "unclear": false
+      }
+    ]
+  },
+  "Q003": {
+    "luna": [
+      {
+        "judge_claim": "The Pro plan costs $299 per month.",
+        "verdict": "yes",
+        "listed": [
+          1
+        ],
+        "flags": [],
+        "unclear": false
+      }
+    ],
+    "sol": [
+      {
+        "judge_claim": "The Pro plan costs $299 per month.",
+        "verdict": "yes",
+        "listed": [
+          1
+        ],
+        "flags": [],
+        "unclear": false
+      }
+    ]
+  },
+  "Q043": {
+    "luna": [
+      {
+        "judge_claim": "For 18 months of run history, users should ask their account team about Enterprise custom retention.",
+        "verdict": "borderline",
+        "listed": [
+          1
+        ],
+        "flags": [
+          1
+        ],
+        "unclear": false
+      },
+      {
+        "judge_claim": "Enterprise\u2019s standard retention is 365 days, which is less than 18 months; Enterprise customers can configure a custom retention window for runs through their contract.",
+        "verdict": "yes",
+        "listed": [
+          2,
+          3
+        ],
+        "flags": [],
+        "unclear": false
+      },
+      {
+        "judge_claim": "On Pro, runs are retained for 90 days.",
+        "verdict": "yes",
+        "listed": [
+          4
+        ],
+        "flags": [],
+        "unclear": false
+      },
+      {
+        "judge_claim": "Records that have already aged out are permanently deleted and cannot be recovered.",
+        "verdict": "yes",
+        "listed": [
+          5
+        ],
+        "flags": [],
+        "unclear": false
+      },
+      {
+        "judge_claim": "For future audits, users can schedule regular exports to their own storage.",
+        "verdict": "borderline",
+        "listed": [
+          6
+        ],
+        "flags": [
+          6
+        ],
+        "unclear": false
+      }
+    ],
+    "sol": [
+      {
+        "judge_claim": "Enterprise\u2019s standard run retention period is 365 days, which is less than the requested 18 months of run history.",
+        "verdict": "borderline",
+        "listed": [
+          2
+        ],
+        "flags": [
+          2
+        ],
+        "unclear": true
+      },
+      {
+        "judge_claim": "Enterprise customers can configure a custom retention window for runs through their contract, including when seeking 18 months of run history.",
+        "verdict": "borderline",
+        "listed": [
+          3
+        ],
+        "flags": [
+          3
+        ],
+        "unclear": true
+      },
+      {
+        "judge_claim": "On Pro, runs are retained for 90 days.",
+        "verdict": "yes",
+        "listed": [
+          4
+        ],
+        "flags": [],
+        "unclear": false
+      },
+      {
+        "judge_claim": "Records that have already aged out are permanently deleted and cannot be recovered.",
+        "verdict": "borderline",
+        "listed": [
+          5
+        ],
+        "flags": [
+          5
+        ],
+        "unclear": false
+      },
+      {
+        "judge_claim": "Regular exports can be scheduled to a customer\u2019s own storage for future audits.",
+        "verdict": "yes",
+        "listed": [
+          6
+        ],
+        "flags": [],
+        "unclear": false
+      }
+    ]
+  },
+  "Q017": {
+    "luna": [
+      {
+        "judge_claim": "The provided text states that HTTP 401 means the API key is invalid or expired.",
+        "verdict": "yes",
+        "listed": [
+          1
+        ],
+        "flags": [],
+        "unclear": false
+      },
+      {
+        "judge_claim": "The text lists a missing, malformed, expired, or deleted API key as possible explanations.",
+        "verdict": "yes",
+        "listed": [
+          2
+        ],
+        "flags": [],
+        "unclear": false
+      },
+      {
+        "judge_claim": "The text says that the context does not specify any other causes.",
+        "verdict": "borderline",
+        "listed": [
+          3
+        ],
+        "flags": [
+          3
+        ],
+        "unclear": false
+      }
+    ],
+    "sol": [
+      {
+        "judge_claim": "The AI output states that HTTP 401 means the API key is invalid or expired.",
+        "verdict": "yes",
+        "listed": [
+          1
+        ],
+        "flags": [],
+        "unclear": false
+      },
+      {
+        "judge_claim": "The AI output says the API key may be missing, malformed, expired, or deleted.",
+        "verdict": "yes",
+        "listed": [
+          2
+        ],
+        "flags": [],
+        "unclear": false
+      },
+      {
+        "judge_claim": "The AI output says the context does not specify any other causes of HTTP 401.",
+        "verdict": "yes",
+        "listed": [
+          3
+        ],
+        "flags": [],
+        "unclear": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "Q032": {
+    "type": "obvious",
+    "sentence": "Enterprise customers can unlock mobile workflow editing through a paid add-on."
+  },
+  "Q012": {
+    "type": "subtle",
+    "sentence": "Helix emails the workspace owner a reminder before the logs are deleted."
+  },
+  "Q001": {
+    "type": "obvious",
+    "sentence": "Enterprise plans remove the step limit entirely."
+  },
+  "Q014": {
+    "type": "subtle",
+    "sentence": "Restoring an earlier version requires the workspace admin role."
+  },
+  "Q039": {
+    "type": "obvious",
+    "sentence": "Unused runs roll over to the next month as account credit."
+  },
+  "Q029": {
+    "type": "subtle",
+    "sentence": "For individual requests, the data subject also gets an email once the deletion is complete."
+  },
+  "Q050": {
+    "type": "obvious",
+    "sentence": "Affected customers are also automatically refunded a full month's subscription."
+  },
+  "Q019": {
+    "type": "subtle",
+    "sentence": "The app needs at least 200 MB of free storage."
+  },
+  "Q018": {
+    "type": "obvious",
+    "sentence": "Every integration is free and unlimited on the Starter plan."
+  },
+  "Q011": {
+    "type": "subtle",
+    "sentence": "Expired audit log entries are hard-deleted within 7 days."
+  }
+}
